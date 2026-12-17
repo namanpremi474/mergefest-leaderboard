@@ -23,6 +23,14 @@ export function phaseAt(now) {
   return "over";
 }
 
+export function isStale(generatedAt, phase, now = Date.now()) {
+  if (phase !== "live" || !generatedAt) return false;
+  const then = new Date(generatedAt).getTime();
+  const current = new Date(now).getTime();
+  if (!Number.isFinite(then) || !Number.isFinite(current)) return false;
+  return current - then > 30 * 60_000;
+}
+
 export async function loadStandings(source, phase) {
   if (source.mock) {
     return fetchJson(source.url);

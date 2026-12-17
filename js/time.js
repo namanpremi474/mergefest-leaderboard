@@ -1,5 +1,7 @@
-function formatDateTime(ms) {
-  return new Date(ms).toLocaleString("en-IN", {
+export function formatDateTime(ms) {
+  const time = new Date(ms).getTime();
+  if (!Number.isFinite(time)) return "";
+  return new Date(time).toLocaleString("en-IN", {
     day: "numeric",
     month: "short",
     hour: "numeric",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { config } from "../js/config.js";
-import { pickSource } from "../js/data.js";
+import { isStale, pickSource } from "../js/data.js";
 
 test("local runs and the published copy use mock data", () => {
   assert.deepEqual(pickSource("localhost", ""), {
@@ -46,4 +46,14 @@ test("both mock files have the same shape as the bot's data", async () => {
       ]);
     }
   }
+});
+
+test("isStale only warns when live and snapshot is more than 30 minutes old", () => {
+  const base = Date.parse("2026-12-15T12:00:00.000Z");
+  assert.equal(isStale(base, "live", base + 10 * 60_000), false);
+  assert.equal(isStale(base, "live", base + 30 * 60_000), false);
+  assert.equal(isStale(base, "live", base + 30 * 60_000 + 1), true);
+  assert.equal(isStale(base, "before", base + 60 * 60_000), false);
+  assert.equal(isStale(base, "over", base + 60 * 60_000), false);
+  assert.equal(isStale(null, "live", base), false);
 });
